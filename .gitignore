@@ -40,3 +40,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local hackathon submission notes & demo recordings
+SUBMISSION_KIT.md
+/demo/
