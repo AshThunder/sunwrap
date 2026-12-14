@@ -88,6 +88,13 @@ export interface GtScoreDetails {
   holders: number | null;
 }
 
+export interface HolderDistribution {
+  top10: number;
+  top11to20: number | null;
+  top21to40: number | null;
+  rest: number | null;
+}
+
 export interface TopHolderEntry {
   rank: number;
   address: string;
@@ -110,6 +117,7 @@ export interface GiftSafeSeal {
   gtScoreDetails: GtScoreDetails | null;
   holderCount: number | null;
   top10Percent: number | null;
+  holderDistribution?: HolderDistribution | null;
   mintAuthorityRevoked: boolean | null;
   freezeAuthorityRevoked: boolean | null;
   devHoldingPercent: number | null;

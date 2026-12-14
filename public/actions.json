@@ -1,0 +1,16 @@
+{
+  "rules": [
+    {
+      "pathPattern": "/gift",
+      "apiPath": "/api/actions/gift"
+    },
+    {
+      "pathPattern": "/gift/**",
+      "apiPath": "/api/actions/gift/**"
+    },
+    {
+      "pathPattern": "/api/actions/**",
+      "apiPath": "/api/actions/**"
+    }
+  ]
+}

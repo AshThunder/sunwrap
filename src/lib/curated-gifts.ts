@@ -7,8 +7,8 @@ import type { CuratedGiftCategory, EnvelopeOccasion } from "./types";
  * Solana token list (`tokens.coingecko.com/solana/all.json`) AND GeckoTerminal
  * Solana multi-token liquidity (`> $100k` top-pool liquidity and `> $100k` 24h volume).
  *
- * IMPORTANT: No prices, market caps, or liquidity figures are hardcoded here —
- * all market figures are fetched live at runtime from CoinGecko / GeckoTerminal / Jupiter.
+ * IMPORTANT: No prices, market caps, or liquidity figures are hardcoded here.
+ * All market figures are fetched live at runtime from CoinGecko / GeckoTerminal / Jupiter.
  */
 export interface CuratedGiftDefinition {
   mint: string;
@@ -54,7 +54,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "78ReVNMLGRWmjtf2HmBoHUe2pRcsctXTTbxJnbhchyze",
     primaryDex: "raydium-clmm",
     shortStory:
-      "A modern digital keepsake tracking physical gold ETF shares — timeless value you can slip inside a holiday card.",
+      "A modern digital keepsake tracking physical gold ETF shares. Timeless value you can slip inside a holiday card.",
     suggestedOccasion: "holiday",
   },
   {
@@ -72,7 +72,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "6QMHKtrN8f6aqDphoFFcbYWAm7m2KwXyfFFRDUiA9bum",
     primaryDex: "meteora",
     shortStory:
-      "Fractional Swiss-vaulted gold bullion on Solana — a classic lucky gift with no safe deposit box required.",
+      "Fractional Swiss-vaulted gold bullion on Solana. A classic lucky gift with no safe deposit box required.",
     suggestedOccasion: "lucky",
   },
   {
@@ -90,7 +90,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "2yfN16vb3Fmmj7uFYPbfzyvYNAvSxEtNyd1dtXzzPvEx",
     primaryDex: "zerofi",
     shortStory:
-      "Regulated London Good Delivery gold tokenized by Paxos — warm, sturdy, and recognizable to anyone.",
+      "Regulated London Good Delivery gold tokenized by Paxos. Warm, sturdy, and recognizable to anyone.",
     suggestedOccasion: "milestone",
   },
 
@@ -112,7 +112,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6",
     primaryDex: "raydium-clmm",
     shortStory:
-      "A fractional piece of the AI hardware pioneer — a thoughtful birthday or graduation gift for builders and dreamers.",
+      "A fractional piece of the AI hardware pioneer. A thoughtful birthday or graduation gift for builders and dreamers.",
     suggestedOccasion: "birthday",
   },
   {
@@ -129,7 +129,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "4pCZCVEiYyT4efNdXUdL2tJF8VGMgiMXrZWq6FiNXhRw",
     primaryDex: "raydium-clmm",
     shortStory:
-      "500 leading companies tucked into a single envelope — the calmest first investment you can give someone.",
+      "500 leading companies tucked into a single envelope: the calmest first investment you can give someone.",
     suggestedOccasion: "milestone",
   },
   {
@@ -147,7 +147,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "DUzBLHZ5RZdftPuWVijsvjupndogRM1adGJpsR7YTJro",
     primaryDex: "raydium-clmm",
     shortStory:
-      "Tokenized SpaceX exposure on Solana — an unforgettable conversation-starter for anyone looking up at the stars.",
+      "Tokenized SpaceX exposure on Solana. An unforgettable conversation-starter for anyone looking up at the stars.",
     suggestedOccasion: "birthday",
   },
   {
@@ -164,7 +164,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "ApniVWuZbZoruTAJdyJcLBA4AVw4DKGdV5fHxo6qrAZT",
     primaryDex: "raydium-clmm",
     shortStory:
-      "A familiar slice of Apple that anyone understands on sight — crisp, iconic, and tradable 24/7.",
+      "A familiar slice of Apple that anyone understands on sight: crisp, iconic, and tradable 24/7.",
     suggestedOccasion: "thank-you",
   },
   {
@@ -181,7 +181,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF",
     primaryDex: "raydium-clmm",
     shortStory:
-      "Clean energy and robotics wrapped in a sunlit envelope — deeply liquid on Solana around the clock.",
+      "Clean energy and robotics wrapped in a sunlit envelope, deeply liquid on Solana around the clock.",
     suggestedOccasion: "birthday",
   },
   {
@@ -198,7 +198,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "GxgCVoHKS4yWz2DqYML2vgXDLVHCwGSy76MMjbKejnZk",
     primaryDex: "orca",
     shortStory:
-      "A share of the world's curiosity engine — easy to explain to family and friends in a single sentence.",
+      "A share of the world's curiosity engine, easy to explain to family and friends in a single sentence.",
     suggestedOccasion: "thank-you",
   },
   {
@@ -215,7 +215,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "GMjGLWzvK75LPetrgAmdeXnvxc4fUuQPwJxeQqTDU1aG",
     primaryDex: "raydium-clmm",
     shortStory:
-      "One hundred of technology's biggest builders in a single card — diversified and liquid day or night.",
+      "One hundred of technology's biggest builders in a single card, diversified and liquid day or night.",
     suggestedOccasion: "milestone",
   },
 
@@ -235,7 +235,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "5Vft3zLgyn7MgVRDbDghUP9fQ21HBxQceLy4bdrGmfeJ",
     primaryDex: "raydium-clmm",
     shortStory:
-      "The native currency of Solana — fast, welcoming, and ready to power someone's very first onchain adventure.",
+      "The native currency of Solana: fast, welcoming, and ready to power someone's very first onchain adventure.",
     suggestedOccasion: "thank-you",
   },
   {
@@ -251,7 +251,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "FKf9idvALq9JUERae8KFwpckCukUB8epqqe1SpThsWYy",
     primaryDex: "raydium-clmm",
     shortStory:
-      "Digital dollars that arrive in a heartbeat — steady, familiar, and convertible anywhere in the world.",
+      "Digital dollars that arrive in a heartbeat: steady, familiar, and convertible anywhere in the world.",
     suggestedOccasion: "lucky",
   },
   {
@@ -267,7 +267,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
     primaryDex: "orca",
     shortStory:
-      "Solana that quietly earns staking rewards while it sits in the envelope — a gift that keeps growing.",
+      "Solana that quietly earns staking rewards while it sits in the envelope: a gift that keeps growing.",
     suggestedOccasion: "milestone",
   },
   {
@@ -283,7 +283,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
     primaryDex: "meteora",
     shortStory:
-      "The routing heart of Solana's swap ecosystem — beloved by builders and backed by deep onchain liquidity.",
+      "The routing heart of Solana's swap ecosystem, beloved by builders and backed by deep onchain liquidity.",
     suggestedOccasion: "thank-you",
   },
   {
@@ -299,7 +299,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "9n3dSLrERZQp95dHXywft7xV8D8xnGFLaUHtEhQVaXaC",
     primaryDex: "raydium-clmm",
     shortStory:
-      "Real-time financial market data born on Solana — a crisp pick for the data nerd in your life.",
+      "Real-time financial market data born on Solana. A crisp pick for the data nerd in your life.",
     suggestedOccasion: "thank-you",
   },
   {
@@ -315,7 +315,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "FZ8MJvdTPbp8juhtFCCzb7LsKunhexgzShGQ59SUJkNL",
     primaryDex: "raydium-clmm",
     shortStory:
-      "Decentralized GPU compute for 3D artists and creative studios — a meaningful nod to makers and designers.",
+      "Decentralized GPU compute for 3D artists and creative studios. A meaningful nod to makers and designers.",
     suggestedOccasion: "birthday",
   },
 
@@ -335,7 +335,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9",
     primaryDex: "orca",
     shortStory:
-      "Solana's playful community dog coin — millions of tokens fit inside a $10 holiday stocking stuffer.",
+      "Solana's playful community dog coin: millions of tokens fit inside a $10 holiday stocking stuffer.",
     suggestedOccasion: "lucky",
   },
   {
@@ -351,7 +351,7 @@ export const CURATED_GIFTS: readonly CuratedGiftDefinition[] = [
     primaryPoolAddress: "EP2ib6dYdEeqD8MfE2ezHCxX3kP3K2eLKkirfPm5eyMx",
     primaryDex: "raydium",
     shortStory:
-      "A pup in a cozy pink knit beanie — pure winter-holiday charm with deep Solana DEX liquidity.",
+      "A pup in a cozy pink knit beanie: pure winter-holiday charm with deep Solana DEX liquidity.",
     suggestedOccasion: "holiday",
   },
 ] as const;
@@ -366,7 +366,7 @@ export function getCuratedGiftByMint(
 }
 
 /**
- * Hero Live Preview Envelope presets — 3 vetted curated gifts plus 1 dynamic
+ * Hero Live Preview Envelope presets: 3 vetted curated gifts plus 1 dynamic
  * live newly-launched Solana pool fetched at runtime so visitors can watch
  * the Gift-Safe Seal catch real risk on demand.
  */
@@ -393,7 +393,7 @@ export const HERO_GIFT_PRESETS: readonly HeroGiftPreset[] = [
     fromName: "Elena",
     fiatAmount: 50,
     message:
-      "Warmest wishes for the winter season — tucked a tiny piece of tokenized gold inside so it shines long after December.",
+      "Warmest wishes for the winter season! Tucked a tiny piece of tokenized gold inside so it shines long after December.",
   },
   {
     id: "birthday-nvidia",
