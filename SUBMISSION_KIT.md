@@ -11,12 +11,12 @@
 
 ### Primary Submission Link (Live App URL)
 ```text
-[PLACEHOLDER: https://your-sunwrap-app.vercel.app]
+https://sunwrap.vercel.app
 ```
 
 ### Field 1: Public GitHub repository *(link, required)*
 ```text
-[PLACEHOLDER: https://github.com/<your-github-username>/sunwrap]
+https://github.com/AshThunder/sunwrap
 ```
 
 ### Field 2: Demo video, up to 3 minutes (YouTube, Loom or X), viewable by anyone with the link *(link, required)*
@@ -128,8 +128,9 @@ Built natively for Solana so first-time recipients need zero crypto setup:
 ```text
 Try Sunwrap live right now (works 100% live out of the box, zero wallet needed to explore):
 
-Live App: [PLACEHOLDER: https://your-sunwrap-app.vercel.app]
-GitHub: [PLACEHOLDER: https://github.com/<your-handle>/sunwrap]
+Live App: https://sunwrap.vercel.app
+Live Blink: https://dial.to/?action=solana-action:https://sunwrap.vercel.app/api/actions/gift
+GitHub: https://github.com/AshThunder/sunwrap
 
 Huge thanks to @coingecko_api and @superteam for hosting Long Tail!
 ```
@@ -138,14 +139,9 @@ Huge thanks to @coingecko_api and @superteam for hosting Long Tail!
 
 ## 4. Final Pre-Flight Checklist (Deadline: `2026-12-15T23:59:59Z`)
 
-- [ ] **GitHub Repository:** Create a public repo, push the clean commit history, and confirm `.env.local` and any API keys are absent from the repo and git history.
-- [ ] **Vercel Production Deploy:** Deploy `main` / `master` to Vercel and set `NEXT_PUBLIC_APP_URL` to the exact production HTTPS URL (plus optional `COINGECKO_PRO_API_KEY`, `COINGECKO_DEMO_API_KEY`, `JUPITER_API_KEY`, and dedicated `NEXT_PUBLIC_SOLANA_RPC_URL`).
-- [ ] **Live Smoke Test:** Open the deployed URL in an incognito window and verify:
-  - [ ] Hero Desk loads `GLDx` sealed envelope and unwraps cleanly with live CoinGecko price, sparkline, and Jupiter cash-out.
-  - [ ] Evidence Receipt drawer opens with 5-bar GT Score, 4-band holder distribution, attribution links, and Rule #6 disclosure.
-  - [ ] Clicking **"Test a Risky Pool"** fetches a live newly launched Solana pool and displays the crimson **Hold** verdict.
-  - [ ] Gift Wrapping Studio switches fiat currencies (e.g., `EUR`), searches any Solana mint, and generates a `/gift` link + Solana Pay QR + Blink URL.
-  - [ ] `https://<your-domain>/actions.json` and `https://<your-domain>/api/actions/gift` return HTTP 200 and render on `https://dial.to`.
+- [x] **GitHub Repository:** Published public repo at `https://github.com/AshThunder/sunwrap` with zero secrets in git history.
+- [x] **Vercel Production Deploy:** Live at `https://sunwrap.vercel.app` with encrypted server-only `COINGECKO_DEMO_API_KEY`, `JUPITER_API_KEY`, `HELIUS_API_KEY`, `NEXT_PUBLIC_APP_URL`, and public access enabled.
+- [x] **Live Smoke Test:** Verified `200 OK` on `/`, `/api/cg/fiat`, `/api/cg/curated`, `/api/cg/evaluate` (`GLDx` + `LIVE_RISKY_NEW_POOL`), `/actions.json`, `/api/actions/gift`, and `/api/solana/rpc` (Helius Token-2022).
 - [ ] **Demo Video (<= 3 min):** Record the 2:15 walkthrough above, upload to YouTube (Unlisted/Public), Loom, or X, and test the link in an incognito browser to ensure anyone with the link can watch it.
 - [ ] **X Launch Post:** Replace the placeholders in Section 3 and publish the thread tagging `@coingecko_api` and `@superteam`.
 - [ ] **Superteam Earn Submission:** Open the **Consumer Apps** track (`https://superteam.fun/earn/listing/long-tail-consumer-apps-with-coingecko-data/`), paste the live URL, GitHub URL, Demo Video URL, X handles, and copy-paste answers from Section 1, and submit before `2026-12-15T23:59:59Z`.

@@ -2,6 +2,10 @@
 
 **Wrap Solana's long tail, safely.**
 
+- **Live App:** [https://sunwrap.vercel.app](https://sunwrap.vercel.app)
+- **Live Solana Blink (Dialect):** [Open on dial.to](https://dial.to/?action=solana-action:https://sunwrap.vercel.app/api/actions/gift)
+- **Public Repository:** [https://github.com/AshThunder/sunwrap](https://github.com/AshThunder/sunwrap)
+
 Sunwrap is a consumer Solana gifting app that lets anyone wrap tokenized gold, tokenized stocks (xStocks), Solana staples, or any of Solana's 51M+ onchain tokens into a non-custodial Magic Claim Envelope, Solana Pay QR, or X Blink, backed by live CoinGecko safety checks and one-tap Jupiter cash-out.
 
 Built from scratch in December 2026 for **Long Tail: A CoinGecko API Hackathon on Solana** (Consumer Apps track).
@@ -51,8 +55,10 @@ See [`.env.example`](.env.example) for the complete variable list (placeholder v
 | `COINGECKO_PRO_API_KEY` | Server-only | Optional | Routes `src/lib/coingecko.ts` to `https://pro-api.coingecko.com/api/v3` (`x-cg-pro-api-key`, 500 RPM) and automatically unlocks Analyst Pro endpoints (`/top_holders`, `/holders_chart`, and `/onchain/pools/megafilter`). |
 | `COINGECKO_DEMO_API_KEY` | Server-only | Optional | Routes requests to `https://api.coingecko.com/api/v3` with `x-cg-demo-api-key` for higher free-tier throughput. |
 | `JUPITER_API_KEY` | Server-only | Optional | Raises keyless throughput limits on Jupiter Ultra (`/ultra/v1/order`) and Swap v1 (`/swap/v1/quote`). |
-| `NEXT_PUBLIC_SOLANA_RPC_URL` | Public | Optional | Custom Solana mainnet RPC (recommended for production, e.g., Helius). Falls back to `https://api.mainnet-beta.solana.com`. |
-| `NEXT_PUBLIC_APP_URL` | Public | Optional | Canonical origin used to build shareable `/gift` links and Solana Actions / Blinks URLs (defaults to `http://localhost:3000`). |
+| `HELIUS_API_KEY` | Server-only | Optional | Preferred server-side Helius mainnet RPC key used by `/api/solana/rpc` so RPC credentials never ship to the browser. |
+| `SOLANA_RPC_URL` | Server-only | Optional | Full custom Solana mainnet RPC URL for `/api/solana/rpc` (auto-falls back to public RPCs if omitted). |
+| `NEXT_PUBLIC_SOLANA_RPC_URL` | Public | Optional | Optional fallback RPC URL or bare Helius key (resolved server-side via `/api/solana/rpc`). |
+| `NEXT_PUBLIC_APP_URL` | Public | Optional | Canonical origin used to build shareable `/gift` links and Solana Actions / Blinks URLs (set to `https://sunwrap.vercel.app` in production). |
 
 ### Production Build & Type Check
 ```bash
