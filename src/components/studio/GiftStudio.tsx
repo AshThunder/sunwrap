@@ -57,6 +57,7 @@ import {
   buildActionApiUrl,
   buildDialectBlinkUrl,
   buildEnvelopeUrl,
+  buildSolanaActionUri,
   buildSolanaPayUri,
   createEphemeralEnvelope,
   isValidSolanaAddress,
@@ -116,6 +117,7 @@ interface SealedResult {
   giftUrl?: string;
   solanaPayUri?: string;
   blinkUrl?: string;
+  solanaActionUri?: string;
   actionApiUrl?: string;
   envelopePubkey?: string;
   txSignature?: string;
@@ -580,6 +582,7 @@ export function GiftStudio({ ref, onOpenReceipt }: GiftStudioProps) {
         amountUsd,
       };
       const blinkUrl = buildDialectBlinkUrl(origin, blinkParams);
+      const solanaActionUri = buildSolanaActionUri(origin, blinkParams);
       const actionApiUrl = buildActionApiUrl(origin, blinkParams);
       const previewUrl = buildEnvelopeUrl(origin, {
         id: makeEnvelopeId("blink"),
@@ -598,6 +601,7 @@ export function GiftStudio({ ref, onOpenReceipt }: GiftStudioProps) {
       setSealedResult({
         delivery: "blink",
         blinkUrl,
+        solanaActionUri,
         actionApiUrl,
         giftUrl: previewUrl,
         createdAt,
@@ -1301,7 +1305,7 @@ export function GiftStudio({ ref, onOpenReceipt }: GiftStudioProps) {
                       id: "blink",
                       title: "Shareable X Blink",
                       badge: "Solana Action",
-                      desc: "Interactive Solana Action card pointing to /api/actions/gift for X or dial.to.",
+                      desc: "Interactive Solana Action card & shareable Blink backed by /api/actions/gift.",
                       icon: Share2,
                     },
                   ] as const
@@ -1498,14 +1502,14 @@ export function GiftStudio({ ref, onOpenReceipt }: GiftStudioProps) {
                     </div>
                   )}
 
-                  {/* Dialect Blink URL Row */}
+                  {/* Interactive Blink Card URL Row */}
                   {sealedResult.blinkUrl && (
                     <div className="space-y-2">
                       <label
                         htmlFor="sealed-blink-link"
                         className="block text-[12px] font-semibold text-[var(--ink-secondary)]"
                       >
-                        Dialect Blink URL (paste on X or open on dial.to)
+                        Interactive Solana Action card &amp; shareable Blink (/blink)
                       </label>
                       <div className="flex items-center gap-2">
                         <input
@@ -1535,6 +1539,53 @@ export function GiftStudio({ ref, onOpenReceipt }: GiftStudioProps) {
                             <>
                               <Copy size={14} strokeWidth={1.5} />
                               <span>Copy Blink</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Canonical solana-action: URI Row */}
+                  {sealedResult.solanaActionUri && (
+                    <div className="space-y-2">
+                      <label
+                        htmlFor="sealed-action-uri"
+                        className="block text-[12px] font-semibold text-[var(--ink-secondary)]"
+                      >
+                        Canonical solana-action: URI (Phantom, Backpack, Solflare)
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          id="sealed-action-uri"
+                          type="text"
+                          readOnly
+                          value={sealedResult.solanaActionUri}
+                          className="flex-1 rounded-[8px] border border-[var(--border-subtle)] bg-[var(--surface-parchment)] px-3 py-2 font-mono text-[12px] text-[var(--ink-primary)]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void copyText(
+                              "solanaActionUri",
+                              sealedResult.solanaActionUri!
+                            )
+                          }
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-input)] bg-[var(--surface-parchment)] hover:bg-[var(--bg-linen-tray)] px-4 py-2 min-h-[38px] text-[12.5px] font-semibold text-[var(--ink-primary)] whitespace-nowrap cursor-pointer"
+                        >
+                          {copiedField === "solanaActionUri" ? (
+                            <>
+                              <Check
+                                size={14}
+                                strokeWidth={1.7}
+                                className="text-[var(--seal-emerald)]"
+                              />
+                              <span>Copied</span>
+                            </>
+                          ) : (
+                            <>
+                              <Link2 size={14} strokeWidth={1.5} />
+                              <span>Copy URI</span>
                             </>
                           )}
                         </button>
@@ -1624,15 +1675,18 @@ export function GiftStudio({ ref, onOpenReceipt }: GiftStudioProps) {
                     )}
 
                     {sealedResult.blinkUrl && (
-                      <a
-                        href={sealedResult.blinkUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <Link
+                        href={sealedResult.blinkUrl.replace(
+                          typeof window !== "undefined"
+                            ? window.location.origin
+                            : "",
+                          ""
+                        )}
                         className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-input)] bg-[var(--surface-parchment)] px-4 py-2 text-[12.5px] font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-linen-tray)] whitespace-nowrap"
                       >
-                        <span>Test on dial.to</span>
+                        <span>Open Live Blink Card</span>
                         <ExternalLink size={13} strokeWidth={1.5} />
-                      </a>
+                      </Link>
                     )}
 
                     {sealedResult.txSignature && (

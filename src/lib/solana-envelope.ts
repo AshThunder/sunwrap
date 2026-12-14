@@ -412,14 +412,7 @@ export function buildSolanaPayUri({
   return query ? `solana:${cleanRecipient}?${query}` : `solana:${cleanRecipient}`;
 }
 
-/**
- * Constructs the direct Sunwrap Solana Actions API URL (`/api/actions/gift?...`).
- */
-export function buildActionApiUrl(
-  origin: string,
-  params: DialectBlinkParams
-): string {
-  const baseOrigin = normalizeOrigin(origin);
+function buildActionQueryString(params: DialectBlinkParams): string {
   const query = new URLSearchParams();
 
   if (params.mint && isValidSolanaAddress(params.mint)) {
@@ -442,20 +435,43 @@ export function buildActionApiUrl(
     query.set("recipient", params.recipient.trim());
   }
 
-  const qs = query.toString();
+  return query.toString();
+}
+
+/**
+ * Constructs the direct Sunwrap Solana Actions API URL (`/api/actions/gift?...`).
+ */
+export function buildActionApiUrl(
+  origin: string,
+  params: DialectBlinkParams
+): string {
+  const baseOrigin = normalizeOrigin(origin);
+  const qs = buildActionQueryString(params);
   return qs
     ? `${baseOrigin}/api/actions/gift?${qs}`
     : `${baseOrigin}/api/actions/gift`;
 }
 
 /**
- * Generates a shareable Dialect Blink URL (`https://dial.to/?action=solana-action:...`)
- * pointing to Sunwrap's `/api/actions/gift` Solana Actions endpoint.
+ * Constructs the canonical `solana-action:` URI for Blink-compatible wallets
+ * (Phantom, Backpack, Solflare) pointing to Sunwrap's `/api/actions/gift` endpoint.
+ */
+export function buildSolanaActionUri(
+  origin: string,
+  params: DialectBlinkParams
+): string {
+  return `solana-action:${buildActionApiUrl(origin, params)}`;
+}
+
+/**
+ * Generates a shareable Sunwrap interactive Blink Card URL (`/blink?...`)
+ * powered live by `/api/actions/gift` and `/actions.json`.
  */
 export function buildDialectBlinkUrl(
   origin: string,
   params: DialectBlinkParams
 ): string {
-  const actionUrl = buildActionApiUrl(origin, params);
-  return `https://dial.to/?action=${encodeURIComponent(`solana-action:${actionUrl}`)}`;
+  const baseOrigin = normalizeOrigin(origin);
+  const qs = buildActionQueryString(params);
+  return qs ? `${baseOrigin}/blink?${qs}` : `${baseOrigin}/blink`;
 }

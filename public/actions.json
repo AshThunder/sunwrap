@@ -9,6 +9,14 @@
       "apiPath": "/api/actions/gift/**"
     },
     {
+      "pathPattern": "/blink",
+      "apiPath": "/api/actions/gift"
+    },
+    {
+      "pathPattern": "/blink/**",
+      "apiPath": "/api/actions/gift/**"
+    },
+    {
       "pathPattern": "/api/actions/**",
       "apiPath": "/api/actions/**"
     }

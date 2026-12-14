@@ -3,7 +3,7 @@
 **Wrap Solana's long tail, safely.**
 
 - **Live App:** [https://sunwrap.vercel.app](https://sunwrap.vercel.app)
-- **Live Solana Blink (Dialect):** [Open on dial.to](https://dial.to/?action=solana-action:https://sunwrap.vercel.app/api/actions/gift)
+- **Live Solana Blink Card & Spec Inspector:** [https://sunwrap.vercel.app/blink](https://sunwrap.vercel.app/blink) (canonical URI: `solana-action:https://sunwrap.vercel.app/api/actions/gift`)
 - **Public Repository:** [https://github.com/AshThunder/sunwrap](https://github.com/AshThunder/sunwrap)
 
 Sunwrap is a consumer Solana gifting app that lets anyone wrap tokenized gold, tokenized stocks (xStocks), Solana staples, or any of Solana's 51M+ onchain tokens into a non-custodial Magic Claim Envelope, Solana Pay QR, or X Blink, backed by live CoinGecko safety checks and one-tap Jupiter cash-out.
@@ -116,11 +116,11 @@ Sunwrap is built natively for Solana mainnet end to end, removing wallet frictio
    - Every token check runs a live exit quote (`token -> USDC`, or `USDC -> SOL`) racing Jupiter Ultra (`/ultra/v1/order`) and Lite Ultra with automatic fallback to Swap v1 (`/swap/v1/quote`), showing both the giver and recipient what the gift actually cashes out for today.
    - On `/gift`, recipients can convert their claimed gift into USDC or SOL in one tap via `buildJupiterCashoutSwap`, which prepares a real `VersionedTransaction` via Jupiter Ultra or Swap v1.
 
-5. **Official Solana Actions & Blinks ([`src/app/api/actions/gift/route.ts`](src/app/api/actions/gift/route.ts), [`public/actions.json`](public/actions.json)):**
+5. **Official Solana Actions & Built-In Live Blink Card ([`src/app/blink/page.tsx`](src/app/blink/page.tsx), [`src/app/api/actions/gift/route.ts`](src/app/api/actions/gift/route.ts), [`public/actions.json`](public/actions.json)):**
    - Built with `@solana/actions` (`X-Action-Version: 2.2.1`, full Actions CORS headers, `OPTIONS`/`GET`/`POST`).
    - `GET /api/actions/gift` renders a live Blink card featuring the asset's CoinGecko price, Sunwrap Gift-Safe Seal badge, GT Score, `$10 / $25 / $50` presets, custom USD input, and recipient wallet address input.
    - `POST /api/actions/gift` builds a live mainnet transaction: native SOL transfer with SPL Memo, direct SPL/Token-2022 transfer when the sender already holds the token, or an atomic Jupiter Swap v1 `SOL -> gift token` delivered directly into the recipient's ATA (including V0 Address Lookup Tables and idempotent ATA creation).
-   - The studio generates ready-to-share Dialect Blink links (`https://dial.to/?action=solana-action:...`).
+   - Sunwrap hosts its own always-live interactive Blink Card & Actions Spec Inspector at [`/blink`](https://sunwrap.vercel.app/blink) (with safe zero-wallet POST simulation and decoded transaction inspection) and generates ready-to-share `/blink` links plus canonical `solana-action:` URIs for Phantom, Backpack, and Solflare.
 
 6. **Solana Pay QR & Wallet Standard / Seeker MWA ([`src/components/solana/SolanaProvider.tsx`](src/components/solana/SolanaProvider.tsx)):**
    - Generates spec-compliant `solana:<recipient>?amount=...&spl-token=...` Solana Pay QR codes for mobile wallet funding.
@@ -138,6 +138,7 @@ src/
   app/
     page.tsx                          # Home: Hero Desk + Gift Wrapping Studio
     gift/page.tsx                     # Dedicated full-screen recipient unwrap & claim flow
+    blink/page.tsx                    # Always-live interactive Solana Blink card & spec inspector
     api/
       cg/curated/route.ts             # 18-asset curated shelf + RWA underlying prices
       cg/discover/route.ts            # Trending, new pools, risky sample, Pro megafilter
@@ -151,7 +152,7 @@ src/
     envelope/                         # GiftEnvelope, WaxSealBadge, PostageStamp, HistoricalSparkline, GiftUnwrapClient
     evidence/                         # EvidenceReceiptDrawer (5-bar GT Score, 4-band holders, proof links)
     layout/                           # Navbar, Footer, SunwrapLogo, FiatCurrencyContext
-    solana/                           # SolanaProvider, WalletButton
+    solana/                           # SolanaProvider, WalletButton, BlinkPreviewClient
     studio/                           # HeroDesk, GiftStudio, SunwrapHomeClient
   lib/
     cache.ts                          # Server TTL cache + in-flight coalescing + stale fallback
