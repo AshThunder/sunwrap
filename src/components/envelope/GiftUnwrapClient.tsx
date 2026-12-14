@@ -38,6 +38,8 @@ import {
   buildClaimEnvelopeTransaction,
   buildJupiterCashoutSwap,
   executeJupiterUltraOrder,
+  confirmSignatureByPolling,
+  formatFriendlySolanaError,
   getSolanaConnection,
   submitSignedClaimTransaction,
   toRawTokenAmount,
@@ -297,9 +299,7 @@ export function GiftUnwrapClient({
       triggerReloadBalance();
     } catch (err) {
       setActionError(
-        err instanceof Error
-          ? cleanCopy(err.message)
-          : "Could not complete the claim transaction. Please try again."
+        cleanCopy(formatFriendlySolanaError(err, "Could not complete the claim transaction. Please try again."))
       );
     } finally {
       setActionBusy(null);
@@ -386,16 +386,14 @@ export function GiftUnwrapClient({
       } else {
         setActionBusy(`Please approve Jupiter swap in your wallet...`);
         const sig = await sendTransaction(swapOrder.transaction, connection);
-        await connection.confirmTransaction(sig, "confirmed");
+        await confirmSignatureByPolling(connection, sig);
         setSwapTxSig(sig);
       }
 
       triggerReloadBalance();
     } catch (err) {
       setActionError(
-        err instanceof Error
-          ? cleanCopy(err.message)
-          : "Cash-out swap did not complete. Your claimed tokens remain safely in your wallet."
+        cleanCopy(formatFriendlySolanaError(err, "Cash-out swap did not complete. Your claimed tokens remain safely in your wallet."))
       );
     } finally {
       setActionBusy(null);
@@ -430,9 +428,7 @@ export function GiftUnwrapClient({
       setLiveTestQuote(quote);
     } catch (err) {
       setActionError(
-        err instanceof Error
-          ? cleanCopy(err.message)
-          : "Could not refresh live Jupiter quote right now."
+        cleanCopy(formatFriendlySolanaError(err, "Could not refresh live Jupiter quote right now."))
       );
     } finally {
       setTestQuoteLoading(false);

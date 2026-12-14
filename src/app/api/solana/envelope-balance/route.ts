@@ -7,12 +7,12 @@ import {
 } from "@solana/spl-token";
 import { Connection, PublicKey } from "@solana/web3.js";
 import { type NextRequest } from "next/server";
+import { createServerSolanaConnection } from "@/lib/solana-rpc-server";
 import { CURATED_GIFTS_BY_MINT, SOL_MINT } from "@/lib/curated-gifts";
 import { isValidSolanaAddress } from "@/lib/solana-envelope";
 import {
   ESTIMATED_TX_FEE_LAMPORTS,
   formatRawTokenAmount,
-  getSolanaRpcEndpoint,
 } from "@/lib/solana-tx";
 
 export const dynamic = "force-dynamic";
@@ -70,10 +70,8 @@ function classifyRpcError(err: unknown): EnvelopeRpcStatus {
 }
 
 function createServerRpcConnection(): Connection {
-  return new Connection(getSolanaRpcEndpoint(), {
-    commitment: "confirmed",
-    disableRetryOnRateLimit: true,
-  });
+  // Resilient upstream chain: configured Helius/RPC -> publicnode -> mainnet-beta.
+  return createServerSolanaConnection("confirmed");
 }
 
 /**

@@ -66,6 +66,8 @@ import {
   buildFundEnvelopeTransaction,
   DEFAULT_GAS_STIPEND_LAMPORTS,
   getSolanaConnection,
+  confirmSignatureByPolling,
+  formatFriendlySolanaError,
   toRawTokenAmount,
 } from "@/lib/solana-tx";
 import {
@@ -630,7 +632,6 @@ export function GiftStudio({ ref, onOpenReceipt }: GiftStudioProps) {
 
       const {
         transaction,
-        blockhash,
         lastValidBlockHeight,
         resolvedDecimals,
       } = await buildFundEnvelopeTransaction({
@@ -642,18 +643,14 @@ export function GiftStudio({ ref, onOpenReceipt }: GiftStudioProps) {
         rawTokenAmount: rawAmount,
         gasStipendLamports:
           activeAsset.mint === SOL_MINT ? 0 : DEFAULT_GAS_STIPEND_LAMPORTS,
+        symbol: activeAsset.symbol,
       });
 
       const signature = await sendTransaction(transaction, connection);
 
-      await connection.confirmTransaction(
-        {
-          signature,
-          blockhash,
-          lastValidBlockHeight,
-        },
-        "confirmed"
-      );
+      await confirmSignatureByPolling(connection, signature, {
+        lastValidBlockHeight,
+      });
 
       const magicUrl = buildEnvelopeUrl(
         origin,
@@ -686,9 +683,12 @@ export function GiftStudio({ ref, onOpenReceipt }: GiftStudioProps) {
       });
     } catch (err) {
       setSealActionError(
-        err instanceof Error
-          ? cleanCopy(err.message)
-          : "Could not fund the gift envelope. Check your wallet balance and try again."
+        cleanCopy(
+          formatFriendlySolanaError(
+            err,
+            "Could not fund the gift envelope. Check your wallet balance and try again."
+          )
+        )
       );
     } finally {
       setSealing(false);

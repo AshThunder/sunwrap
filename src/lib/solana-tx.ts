@@ -22,7 +22,25 @@ import {
 import bs58 from "bs58";
 import { SOL_MINT } from "./curated-gifts";
 
-export const DEFAULT_SOLANA_RPC_URL = "https://api.mainnet-beta.solana.com";
+/**
+ * Same-origin JSON-RPC proxy route. Browsers always talk to this route (never directly
+ * to Solana public RPCs, which 403 any request carrying a browser `Origin` header).
+ */
+export const SOLANA_RPC_PROXY_PATH = "/api/solana/rpc";
+
+/**
+ * Secret-free public mainnet RPCs, fastest first (live-verified: publicnode answers
+ * `getAccountInfo` / `getLatestBlockhash` with 200 OK; mainnet-beta is last resort).
+ */
+export const PUBLIC_SOLANA_RPC_FALLBACKS = [
+  "https://solana-rpc.publicnode.com",
+  "https://api.mainnet-beta.solana.com",
+] as const;
+
+export const DEFAULT_SOLANA_RPC_URL: string = PUBLIC_SOLANA_RPC_FALLBACKS[0];
+
+/** Public WebSocket endpoint for optional browser subscriptions (the HTTP proxy has no WS). */
+export const PUBLIC_SOLANA_WS_URL = "wss://solana-rpc.publicnode.com";
 
 /**
  * 0.003 SOL recipient gas & ATA rent stipend attached to SPL/Token-2022 gift envelopes
@@ -58,6 +76,10 @@ export interface BuildFundEnvelopeParams {
   rawTokenAmount: bigint | string | number;
   /** Gas/rent stipend for SPL/Token-2022 gifts (defaults to 0.003 SOL = 3,000,000 lamports). */
   gasStipendLamports?: number;
+  /** Display symbol used in friendly pre-flight balance errors (e.g. `GLDx`). */
+  symbol?: string;
+  /** Run a pre-flight wallet balance check before building (defaults to true). */
+  checkBalance?: boolean;
 }
 
 export interface BuildFundEnvelopeResult {
@@ -122,24 +144,154 @@ export interface ExecuteJupiterUltraResult {
 }
 
 /**
- * Returns the configured Solana RPC endpoint (`NEXT_PUBLIC_SOLANA_RPC_URL`),
- * falling back to Solana's public Mainnet Beta RPC.
+ * Returns the Solana JSON-RPC endpoint for the current runtime.
+ *
+ * - Browser: ALWAYS the absolute same-origin proxy `${origin}/api/solana/rpc`
+ *   (`@solana/web3.js` requires an absolute http(s) URL). The proxy prefers the
+ *   private RPC configured server-side (Helius etc.) and fails over to public RPCs,
+ *   so API keys never ship in the client bundle and browsers never hit 403/429.
+ * - Server: a secret-free public default. Server routes should prefer
+ *   `createServerSolanaConnection()` from `solana-rpc-server.ts` (with failover).
  */
 export function getSolanaRpcEndpoint(): string {
-  const configured = process.env.NEXT_PUBLIC_SOLANA_RPC_URL?.trim();
-  if (configured && /^https?:\/\//i.test(configured)) {
-    return configured;
+  if (typeof window !== "undefined" && window.location?.origin) {
+    return `${window.location.origin}${SOLANA_RPC_PROXY_PATH}`;
   }
   return DEFAULT_SOLANA_RPC_URL;
 }
 
 /**
- * Creates a Solana `Connection` pointed at the configured RPC endpoint.
+ * Creates a Solana `Connection` pointed at the runtime-appropriate RPC endpoint.
  */
 export function getSolanaConnection(commitment: Commitment = "confirmed"): Connection {
   return new Connection(getSolanaRpcEndpoint(), {
     commitment,
+    wsEndpoint: PUBLIC_SOLANA_WS_URL,
   });
+}
+
+/** Lamports reserved for a classic/Token-2022 ATA rent deposit (~0.00204 SOL + headroom). */
+const ESTIMATED_ATA_RENT_LAMPORTS = 2_100_000;
+
+const SWAP_OR_ALTERNATIVE_HINT =
+  "Swap to it first, gift SOL or USDC instead, or share an X Blink to swap-and-gift directly from SOL.";
+
+/**
+ * Converts raw RPC / wallet / web3.js errors into warm, plain-English copy so users
+ * never see `{"jsonrpc":"2.0",...}` blobs or stack-trace jargon.
+ */
+export function formatFriendlySolanaError(
+  err: unknown,
+  fallback = "Something went wrong talking to Solana. Please try again in a moment."
+): string {
+  const raw =
+    err instanceof Error
+      ? err.message
+      : typeof err === "string"
+        ? err
+        : "";
+  const name = err instanceof Error ? err.name : "";
+  const msg = raw.toLowerCase();
+
+  if (!raw) return fallback;
+
+  if (
+    name === "WalletSignTransactionError" ||
+    (name === "WalletSendTransactionError" && /reject|cancel|declin/.test(msg)) ||
+    /user rejected|rejected the request|request rejected|user denied|cancelled|canceled|declined/.test(msg)
+  ) {
+    return "You cancelled the request in your wallet. Nothing was sent.";
+  }
+  if (/\b403\b|access forbidden|forbidden/.test(msg)) {
+    return "Solana's public network blocked that request. Please refresh the page and try again.";
+  }
+  if (/\b429\b|too many requests|rate.?limit|-32005|network is busy/.test(msg)) {
+    return "Solana's network is busy right now. Please try again in a few seconds.";
+  }
+  if (/blockhash not found|block height exceeded|expired|blockheightexceeded/.test(msg)) {
+    return "The transaction expired before it confirmed. Nothing was charged, please try again.";
+  }
+  if (
+    /insufficient funds|insufficient lamports|insufficientfunds|attempt to debit an account but found no record of a prior credit|custom program error: 0x1\b/.test(
+      msg
+    )
+  ) {
+    return "Your wallet doesn't have enough balance (including a little SOL for network fees) to complete this gift.";
+  }
+  if (/failed to fetch|networkerror|network request failed|timed out|timeout|econn|enotfound/.test(msg)) {
+    return "Couldn't reach the Solana network. Check your connection and try again.";
+  }
+  if (/wallet not connected|walletnotconnected|wallet not ready/.test(msg)) {
+    return "Please connect your Solana wallet first.";
+  }
+  if (/"jsonrpc"|\{\s*"|failed to get info about account|failed to get|simulation failed|transaction simulation/.test(msg)) {
+    return fallback;
+  }
+  // Clean, human-authored messages pass through (but never huge blobs).
+  return raw.length > 240 ? fallback : raw;
+}
+
+/**
+ * Confirms a signature by HTTP polling (`getSignatureStatuses` + `getBlockHeight`),
+ * so confirmation works through the same-origin HTTP proxy without WebSockets.
+ */
+export async function confirmSignatureByPolling(
+  connection: Connection,
+  signature: string,
+  {
+    lastValidBlockHeight,
+    timeoutMs = 90_000,
+    intervalMs = 1_500,
+  }: { lastValidBlockHeight?: number; timeoutMs?: number; intervalMs?: number } = {}
+): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  let attempt = 0;
+
+  while (Date.now() < deadline) {
+    attempt += 1;
+    try {
+      const { value } = await connection.getSignatureStatuses([signature]);
+      const status = value[0];
+      if (status?.err) {
+        throw new Error(
+          `Transaction failed on-chain: ${JSON.stringify(status.err)}`
+        );
+      }
+      if (
+        status &&
+        (status.confirmationStatus === "confirmed" ||
+          status.confirmationStatus === "finalized")
+      ) {
+        return;
+      }
+      if (lastValidBlockHeight && attempt % 4 === 0) {
+        const height = await connection.getBlockHeight("confirmed");
+        if (height > lastValidBlockHeight) {
+          const { value: finalValue } = await connection.getSignatureStatuses([
+            signature,
+          ]);
+          const finalStatus = finalValue[0];
+          if (finalStatus && !finalStatus.err && finalStatus.confirmationStatus) {
+            return;
+          }
+          throw new Error("Transaction expired: block height exceeded.");
+        }
+      }
+    } catch (err) {
+      if (
+        err instanceof Error &&
+        /failed on-chain|block height exceeded/.test(err.message)
+      ) {
+        throw err;
+      }
+      // Transient RPC hiccup: keep polling.
+    }
+    await new Promise((resolve) => setTimeout(resolve, intervalMs));
+  }
+
+  throw new Error(
+    `Still waiting for Solana to confirm transaction ${signature.slice(0, 8)}... Check your wallet history before retrying.`
+  );
 }
 
 /**
@@ -301,6 +453,8 @@ export async function buildFundEnvelopeTransaction({
   decimals,
   rawTokenAmount,
   gasStipendLamports = DEFAULT_GAS_STIPEND_LAMPORTS,
+  symbol,
+  checkBalance = true,
 }: BuildFundEnvelopeParams): Promise<BuildFundEnvelopeResult> {
   const payer = toPublicKey(payerPubkey, "payerPubkey");
   const envelope = toPublicKey(envelopePubkey, "envelopePubkey");
@@ -321,6 +475,22 @@ export async function buildFundEnvelopeTransaction({
       throw new Error(
         "Native SOL gift envelopes need at least 0.001 SOL to stay rent-exempt and cover the recipient claim fee."
       );
+    }
+
+    if (checkBalance) {
+      const payerLamports = await connection.getBalance(payer, "confirmed");
+      const neededLamports = lamports + ESTIMATED_TX_FEE_LAMPORTS;
+      if (payerLamports < neededLamports) {
+        throw new Error(
+          `Your connected wallet doesn't hold enough SOL yet (needed: ${formatRawTokenAmount(
+            BigInt(neededLamports),
+            9
+          )} SOL including network fee, you have ${formatRawTokenAmount(
+            BigInt(payerLamports),
+            9
+          )} SOL). Top up SOL or lower the gift amount.`
+        );
+      }
     }
 
     tx.add(
@@ -369,6 +539,54 @@ export async function buildFundEnvelopeTransaction({
   );
 
   const safeStipend = Math.max(0, Math.trunc(gasStipendLamports));
+
+  // 0. Pre-flight: make sure the giver actually holds the token + enough SOL for
+  //    stipend, envelope ATA rent, and fee, so users get plain English instead of
+  //    an opaque simulation failure from the wallet.
+  if (checkBalance) {
+    const label = symbol?.trim() || "this token";
+    const [giverAtaInfo, payerInfo] = await connection.getMultipleAccountsInfo(
+      [giverAta, payer],
+      "confirmed"
+    );
+
+    let heldRaw = BigInt(0);
+    if (giverAtaInfo) {
+      try {
+        heldRaw = unpackAccount(giverAta, giverAtaInfo, programId).amount;
+      } catch {
+        heldRaw = BigInt(0);
+      }
+    }
+
+    if (heldRaw < rawAmount) {
+      const needed = formatRawTokenAmount(rawAmount, resolvedDecimals);
+      const held = formatRawTokenAmount(heldRaw, resolvedDecimals);
+      throw new Error(
+        `Your connected wallet doesn't hold enough ${label} yet (needed: ${needed} ${label}, you have ${held}). ${SWAP_OR_ALTERNATIVE_HINT.replace(
+          "Swap to it first",
+          `Swap to ${label} first`
+        )}`
+      );
+    }
+
+    const payerLamports = payerInfo?.lamports ?? 0;
+    const neededLamports =
+      safeStipend + ESTIMATED_ATA_RENT_LAMPORTS + ESTIMATED_TX_FEE_LAMPORTS;
+    if (payerLamports < neededLamports) {
+      throw new Error(
+        `You have the ${label}, but your wallet needs about ${formatRawTokenAmount(
+          BigInt(neededLamports),
+          9,
+          4
+        )} SOL for the recipient's gas stipend, the envelope token account, and network fees (you have ${formatRawTokenAmount(
+          BigInt(payerLamports),
+          9,
+          4
+        )} SOL). Top up a little SOL and try again.`
+      );
+    }
+  }
 
   // 1. Fund envelope with SOL gas/rent stipend so recipient needs 0 SOL to claim.
   if (safeStipend > 0) {
@@ -664,14 +882,10 @@ export async function submitSignedClaimTransaction(
     maxRetries: 3,
   });
 
-  await connection.confirmTransaction(
-    {
-      signature,
-      blockhash,
-      lastValidBlockHeight,
-    },
-    "confirmed"
-  );
+  void blockhash;
+  await confirmSignatureByPolling(connection, signature, {
+    lastValidBlockHeight,
+  });
 
   return signature;
 }
